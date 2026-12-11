@@ -10,11 +10,12 @@ logging.basicConfig(level=logging.INFO)
 app = FastAPI(
     title="444api Multi-Part Search API",
     description="DuckDB-backed search API for Hugging Face S3 parquet indexes.",
-    version="3.1.2",
+    version="3.1.3",
 )
 
 # ─── CONFIG ───
-ENDPOINT_URL = "shadow356532.s3.hf.co"
+# Endpoint me https:// mat lagao, DuckDB khud handle karta hai
+ENDPOINT_URL = "shadow356532.s3.hf.co" 
 BUCKET_NAME = "444api"
 ACCESS_KEY = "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"
 SECRET_KEY = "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"
@@ -29,12 +30,20 @@ S3_PATH_RAW = f"s3://{BUCKET_NAME}/*.parquet"
 def get_db_connection():
     con = duckdb.connect()
     con.execute("INSTALL httpfs; LOAD httpfs;")
-    con.execute(f"SET s3_endpoint='{ENDPOINT_URL}';")
-    con.execute(f"SET s3_access_key_id='{ACCESS_KEY}';")
-    con.execute(f"SET s3_secret_access_key='{SECRET_KEY}';")
-    con.execute("SET s3_use_ssl=true;")
-    con.execute("SET s3_url_style='path';")
-    con.execute("SET s3_region='us-east-1';")
+    
+    # Using CREATE SECRET instead of SET commands
+    con.execute(f"""
+        CREATE SECRET hf_s3_secret (
+            TYPE s3,
+            PROVIDER config,
+            KEY_ID '{ACCESS_KEY}',
+            SECRET '{SECRET_KEY}',
+            ENDPOINT '{ENDPOINT_URL}',
+            REGION 'us-east-1',
+            URL_STYLE 'path',
+            USE_SSL true
+        );
+    """)
     return con
 
 # Create a shared connection
